@@ -1,0 +1,26 @@
+# Composer dependencies
+/vendor/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local configuration
+/config/database.local.php
+
+# Logs
+*.log
+/logs/
+
+# IDE files
+.idea/
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Test cache
+.phpunit.cache/
+.phpunit.result.cache

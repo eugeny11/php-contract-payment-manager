@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Contract and payment management dashboard. PHP, MySQL and JavaScript demonstration project.">
+
+    <title>Contract Manager | Customer Dashboard</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <!-- Application header -->
+
+    <header class="app-header">
+        <div class="container header-content">
+
+            <a href="./index.html" class="brand">
+                <span class="brand-icon" aria-hidden="true">
+                    CM
+                </span>
+
+                <span class="brand-text">
+                    <strong>Contract Manager</strong>
+                    <small>Customer Dashboard</small>
+                </span>
+            </a>
+
+            <div class="header-actions">
+                <span
+                    class="mode-badge"
+                    id="mode-badge">
+                    Demo mode
+                </span>
+
+                <span class="user-avatar"
+                      aria-label="Alex Morgan">
+                    AM
+                </span>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- Main dashboard -->
+
+    <main class="container dashboard">
+
+        <!-- Welcome section -->
+
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">Customer portal</p>
+
+                <h1>Welcome, Alex Morgan</h1>
+
+                <p class="muted">
+                    Manage your contracts, review payments
+                    and track outstanding balances.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="button button-secondary"
+                id="refresh-button">
+                Refresh dashboard
+            </button>
+        </section>
+
+
+        <!-- Demo environment notice -->
+
+        <div class="demo-notice" id="demo-notice">
+            This is a demonstration environment.
+            All customer data and payment operations
+            are simulated.
+        </div>
+
+
+        <!-- Application messages -->
+
+        <div
+            id="app-message"
+            class="app-message"
+            role="status"
+            aria-live="polite"
+            hidden>
+        </div>
+
+
+        <!-- Financial overview -->
+
+        <section
+            class="overview-grid"
+            aria-label="Financial overview">
+
+            <article class="overview-card">
+                <span class="overview-label">
+                    Active contracts
+                </span>
+
+                <strong
+                    class="overview-value"
+                    id="active-contracts">
+                    —
+                </strong>
+
+                <span class="overview-description">
+                    Currently active agreements
+                </span>
+            </article>
+
+            <article class="overview-card">
+                <span class="overview-label">
+                    Total paid
+                </span>
+
+                <strong
+                    class="overview-value"
+                    id="total-paid">
+                    —
+                </strong>
+
+                <span class="overview-description">
+                    Confirmed payments
+                </span>
+            </article>
+
+            <article class="overview-card">
+                <span class="overview-label">
+                    Outstanding balance
+                </span>
+
+                <strong
+                    class="overview-value"
+                    id="total-outstanding">
+                    —
+                </strong>
+
+                <span class="overview-description">
+                    Remaining active obligations
+                </span>
+            </article>
+
+        </section>
+
+
+        <!-- Contracts section -->
+
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My contracts</h2>
+
+                    <p class="muted">
+                        Select a contract to view its details.
+                    </p>
+                </div>
+
+                <div class="filter-control">
+                    <label for="status-filter">
+                        Status
+                    </label>
+
+                    <select id="status-filter">
+                        <option value="all">
+                            All statuses
+                        </option>
+
+                        <option value="active">
+                            Active
+                        </option>
+
+                        <option value="completed">
+                            Completed
+                        </option>
+
+                        <option value="draft">
+                            Draft
+                        </option>
+
+                        <option value="cancelled">
+                            Cancelled
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <div
+                class="contract-grid"
+                id="contract-list"
+                aria-busy="true">
+
+                <p class="loading-state">
+                    Loading contracts...
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Selected contract -->
+
+        <section
+            class="dashboard-section"
+            id="contract-details"
+            hidden>
+
+            <div class="section-heading">
+                <div>
+                    <p
+                        class="eyebrow"
+                        id="detail-number">
+                    </p>
+
+                    <h2 id="detail-title"></h2>
+                </div>
+
+                <span
+                    class="status-badge"
+                    id="detail-status">
+                </span>
+            </div>
+
+
+            <!-- Contract financial summary -->
+
+            <div class="detail-panel">
+
+                <div class="detail-summary">
+
+                    <div class="detail-metric">
+                        <span>Contract amount</span>
+
+                        <strong id="detail-total">
+                            —
+                        </strong>
+                    </div>
+
+                    <div class="detail-metric">
+                        <span>Paid amount</span>
+
+                        <strong id="detail-paid">
+                            —
+                        </strong>
+                    </div>
+
+                    <div class="detail-metric">
+                        <span>Outstanding balance</span>
+
+                        <strong id="detail-outstanding">
+                            —
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div
+                    class="progress-section"
+                    id="detail-progress-section">
+
+                    <div class="progress-heading">
+                        <span>Payment progress</span>
+
+                        <strong id="detail-progress-label">
+                            0%
+                        </strong>
+                    </div>
+
+                    <progress
+                        id="detail-progress"
+                        class="payment-progress"
+                        max="100"
+                        value="0"
+                        aria-label="Payment progress">
+                    </progress>
+
+                </div>
+
+            </div>
+
+
+            <!-- Payment history -->
+
+            <div class="section-heading payment-heading">
+                <div>
+                    <h3>Payment history</h3>
+
+                    <p class="muted">
+                        Registered payments for this contract.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    class="button button-primary"
+                    id="register-payment-button">
+                    + Register payment
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="payments-table">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Reference</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Paid at</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="payment-list">
+                        <tr>
+                            <td colspan="5">
+                                Loading payments...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Register payment dialog -->
+
+    <dialog
+        class="payment-dialog"
+        id="payment-dialog"
+        aria-labelledby="payment-dialog-title">
+
+        <div class="dialog-header">
+            <h2 id="payment-dialog-title">
+                Register payment
+            </h2>
+
+            <button
+                type="button"
+                class="dialog-close"
+                id="close-dialog-button"
+                aria-label="Close dialog">
+                &times;
+            </button>
+        </div>
+
+        <p class="muted">
+            Register a simulated payment for the
+            selected contract.
+        </p>
+
+        <form id="payment-form">
+
+            <div class="form-group">
+                <label for="payment-reference">
+                    Payment reference
+                </label>
+
+                <input
+                    type="text"
+                    id="payment-reference"
+                    name="reference"
+                    maxlength="100"
+                    pattern="[A-Za-z0-9_\-]+"
+                    placeholder="PAY-008"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="payment-amount">
+                    Amount
+                </label>
+
+                <input
+                    type="text"
+                    inputmode="decimal"
+                    id="payment-amount"
+                    name="amount"
+                    maxlength="13"
+                    placeholder="500.00"
+                    required>
+
+                <small
+                    class="muted"
+                    id="payment-amount-hint">
+                    Enter a positive decimal amount.
+                </small>
+            </div>
+
+            <div
+                class="form-error"
+                id="payment-form-error"
+                role="alert"
+                hidden>
+            </div>
+
+            <div class="dialog-actions">
+
+                <button
+                    type="button"
+                    class="button button-secondary"
+                    id="cancel-payment-button">
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="button button-primary"
+                    id="submit-payment-button">
+                    Register payment
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- Footer -->
+
+    <footer class="app-footer">
+        <div class="container footer-content">
+
+            <div>
+                <strong>Nemeton Web Portals</strong>
+
+                <p>
+                    PHP / MySQL / JavaScript
+                    Engineering Case Study
+                </p>
+            </div>
+
+            <span>Version 0.1.0</span>
+
+        </div>
+    </footer>
+
+
+    <!-- Application JavaScript -->
+
+    <script src="assets/js/app.js" defer></script>
+
+</body>
+</html>

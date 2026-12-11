@@ -1,0 +1,986 @@
+/* ========================================
+   Contract & Payment Manager
+   Nemeton Web Portals
+   ======================================== */
+
+
+/* 1. Design tokens */
+
+:root {
+    --color-bg: #F5F7FB;
+    --color-surface: #FFFFFF;
+    --color-text: #172A45;
+    --color-muted: #64748B;
+
+    --color-primary: #3273C6;
+    --color-primary-hover: #265FA9;
+    --color-border: #DCE7F5;
+
+    --color-success: #21834D;
+    --color-success-bg: #E8F5EC;
+
+    --color-warning: #946200;
+    --color-warning-bg: #FFF4D6;
+
+    --color-danger: #B93838;
+    --color-danger-bg: #FDECEC;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+
+    --shadow-sm: 0 2px 8px rgba(23, 42, 69, 0.04);
+    --shadow-md: 0 8px 24px rgba(23, 42, 69, 0.08);
+
+    --transition: 180ms ease;
+}
+
+
+/* 2. Global styles */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    font-family: Inter, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+
+    color: var(--color-text);
+    background: var(--color-bg);
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0;
+}
+
+h1 {
+    font-size: clamp(26px, 4vw, 34px);
+    line-height: 1.25;
+    letter-spacing: -0.8px;
+}
+
+h2 {
+    font-size: 23px;
+    line-height: 1.35;
+}
+
+h3 {
+    font-size: 19px;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.container {
+    width: min(1200px, calc(100% - 48px));
+    margin-inline: auto;
+}
+
+.muted {
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.eyebrow {
+    margin-bottom: 6px;
+
+    color: var(--color-primary);
+
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+
+/* 3. Application header */
+
+.app-header {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.header-content {
+    min-height: 80px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 44px;
+    height: 44px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: var(--radius-md);
+
+    background: var(--color-text);
+    color: #FFFFFF;
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+
+    line-height: 1.4;
+}
+
+.brand-text strong {
+    font-size: 17px;
+}
+
+.brand-text small {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.mode-badge {
+    padding: 5px 11px;
+
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+
+    color: var(--color-primary);
+    background: var(--color-bg);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.user-avatar {
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    background: var(--color-border);
+    border-radius: 50%;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* 4. Dashboard layout */
+
+.dashboard {
+    flex: 1;
+    padding-block: 40px 60px;
+}
+
+.welcome-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.welcome-section .muted {
+    margin-top: 10px;
+}
+
+.demo-notice {
+    padding: 12px 16px;
+    margin-bottom: 24px;
+
+    background: #EDF4FC;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    border-radius: var(--radius-sm);
+
+    font-size: 13px;
+}
+
+.dashboard-section {
+    margin-top: 36px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.section-heading .muted {
+    margin-top: 4px;
+}
+
+
+/* 5. Buttons */
+
+.button {
+    min-height: 42px;
+    padding: 10px 18px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition:
+        background var(--transition),
+        border-color var(--transition),
+        box-shadow var(--transition);
+}
+
+.button-primary {
+    background: var(--color-primary);
+    color: #FFFFFF;
+}
+
+.button-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.button-secondary {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-color: var(--color-border);
+}
+
+.button-secondary:hover:not(:disabled) {
+    background: var(--color-bg);
+    border-color: var(--color-primary);
+}
+
+.button-small {
+    min-height: 32px;
+    padding: 6px 12px;
+
+    font-size: 12px;
+}
+
+
+/* 6. Financial overview */
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.overview-card {
+    padding: 24px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-sm);
+}
+
+.overview-label {
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.overview-value {
+    color: var(--color-primary);
+
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    line-height: 1.3;
+
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.overview-description {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+
+/* 7. Status filter */
+
+.filter-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filter-control label {
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.filter-control select {
+    min-width: 150px;
+    padding: 9px 12px;
+
+    color: var(--color-text);
+    background: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+
+/* 8. Contract cards */
+
+.contract-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.contract-card {
+    min-width: 0;
+    padding: 24px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-sm);
+
+    transition:
+        border-color var(--transition),
+        box-shadow var(--transition);
+}
+
+.contract-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+}
+
+.contract-card.is-selected {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.contract-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.contract-number {
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.contract-title {
+    font-size: 19px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.contract-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.contract-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.contract-metric span {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.contract-metric strong {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.contract-card .button {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+
+/* 9. Status indicators */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+
+    width: fit-content;
+    padding: 4px 10px;
+
+    background: var(--color-bg);
+    color: var(--color-muted);
+
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.status-active {
+    color: var(--color-primary);
+    background: #E8F0FC;
+}
+
+.status-completed,
+.status-paid {
+    color: var(--color-success);
+    background: var(--color-success-bg);
+}
+
+.status-pending {
+    color: var(--color-warning);
+    background: var(--color-warning-bg);
+}
+
+.status-failed {
+    color: var(--color-danger);
+    background: var(--color-danger-bg);
+}
+
+.status-draft,
+.status-cancelled {
+    color: var(--color-muted);
+    background: #EDF0F4;
+}
+
+
+/* 10. Payment progress */
+
+.progress-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.progress-heading strong {
+    color: var(--color-text);
+}
+
+.payment-progress {
+    display: block;
+
+    width: 100%;
+    height: 8px;
+
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+
+    background: var(--color-border);
+
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.payment-progress::-webkit-progress-bar {
+    background: var(--color-border);
+    border-radius: 20px;
+}
+
+.payment-progress::-webkit-progress-value {
+    background: var(--color-primary);
+    border-radius: 20px;
+
+    transition: width 250ms ease;
+}
+
+.payment-progress::-moz-progress-bar {
+    background: var(--color-primary);
+    border-radius: 20px;
+}
+
+.payment-progress.is-completed::-webkit-progress-value {
+    background: var(--color-success);
+}
+
+.payment-progress.is-completed::-moz-progress-bar {
+    background: var(--color-success);
+}
+
+
+/* 11. Selected contract details */
+
+.detail-panel {
+    padding: 28px;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-sm);
+}
+
+.detail-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.detail-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.detail-metric span {
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.detail-metric strong {
+    font-size: clamp(20px, 3vw, 28px);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.payment-heading {
+    margin-top: 30px;
+}
+
+
+/* 12. Payment history table */
+
+.table-wrapper {
+    overflow-x: auto;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    box-shadow: var(--shadow-sm);
+}
+
+.payments-table {
+    width: 100%;
+    min-width: 640px;
+
+    border-collapse: collapse;
+
+    font-size: 14px;
+}
+
+.payments-table th,
+.payments-table td {
+    padding: 15px 18px;
+
+    text-align: left;
+    vertical-align: middle;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.payments-table th {
+    background: #F0F4FA;
+    color: var(--color-muted);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payments-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.payments-table tbody tr:hover {
+    background: #F8FAFD;
+}
+
+.payments-table td:nth-child(2) {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* 13. Payment dialog */
+
+.payment-dialog {
+    width: min(460px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+
+    padding: 28px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    background: var(--color-surface);
+    color: var(--color-text);
+
+    box-shadow: 0 20px 70px rgba(23, 42, 69, 0.2);
+}
+
+.payment-dialog::backdrop {
+    background: rgba(23, 42, 69, 0.5);
+    backdrop-filter: blur(3px);
+}
+
+.dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.dialog-close {
+    width: 32px;
+    height: 32px;
+
+    display: grid;
+    place-items: center;
+
+    border: none;
+    border-radius: var(--radius-sm);
+
+    background: var(--color-bg);
+    color: var(--color-muted);
+
+    font-size: 24px;
+    line-height: 1;
+}
+
+.dialog-close:hover {
+    background: var(--color-border);
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 10px;
+    margin-top: 24px;
+}
+
+
+/* 14. Payment form */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    margin-top: 18px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+
+    color: var(--color-text);
+    background: var(--color-surface);
+}
+
+.form-group input:focus {
+    border-color: var(--color-primary);
+}
+
+.form-group small {
+    font-size: 12px;
+}
+
+.form-error {
+    margin-top: 16px;
+    padding: 10px 12px;
+
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+
+    border-radius: var(--radius-sm);
+
+    font-size: 13px;
+}
+
+
+/* 15. Application states */
+
+.app-message {
+    padding: 12px 16px;
+    margin-bottom: 24px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+
+    background: var(--color-surface);
+
+    font-size: 14px;
+}
+
+.app-message.is-success {
+    color: var(--color-success);
+    background: var(--color-success-bg);
+    border-color: #C8E6D1;
+}
+
+.app-message.is-error {
+    color: var(--color-danger);
+    background: var(--color-danger-bg);
+    border-color: #F2CACA;
+}
+
+.loading-state,
+.empty-state {
+    grid-column: 1 / -1;
+
+    padding: 32px;
+
+    color: var(--color-muted);
+    background: var(--color-surface);
+
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+
+    text-align: center;
+}
+
+
+/* 16. Application footer */
+
+.app-footer {
+    padding-block: 24px;
+
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.footer-content strong {
+    color: var(--color-text);
+    font-size: 13px;
+}
+
+
+/* 17. Responsive layout */
+
+@media (max-width: 900px) {
+    .overview-grid {
+        gap: 14px;
+    }
+
+    .overview-card {
+        padding: 18px;
+    }
+
+    .contract-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .contract-card {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 640px) {
+    .container {
+        width: calc(100% - 32px);
+    }
+
+    .header-content {
+        min-height: 70px;
+    }
+
+    .brand-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+
+    .brand-text strong {
+        font-size: 14px;
+    }
+
+    .brand-text small {
+        font-size: 11px;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .user-avatar {
+        display: none;
+    }
+
+    .dashboard {
+        padding-block: 26px 40px;
+    }
+
+    .welcome-section,
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .welcome-section > .button {
+        width: 100%;
+    }
+
+    .overview-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .overview-card {
+        padding: 18px;
+    }
+
+    .dashboard-section {
+        margin-top: 28px;
+    }
+
+    .filter-control {
+        width: 100%;
+    }
+
+    .filter-control select {
+        flex: 1;
+    }
+
+    .contract-card,
+    .detail-panel {
+        padding: 18px;
+    }
+
+    .contract-metrics,
+    .detail-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .payment-heading .button {
+        width: 100%;
+    }
+
+    .payment-dialog {
+        padding: 20px;
+    }
+
+    .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
